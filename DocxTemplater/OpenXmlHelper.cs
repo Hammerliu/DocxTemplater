@@ -16,9 +16,21 @@ namespace DocxTemplater
     {
         public static bool IsChildOf(this OpenXmlElement element, OpenXmlElement parent)
         {
+#if NET8_0_OR_GREATER
             ArgumentNullException.ThrowIfNull(element, nameof(element));
             ArgumentNullException.ThrowIfNull(element);
             ArgumentNullException.ThrowIfNull(parent);
+#elif NETSTANDARD2_1
+            if (element == null)
+            {
+                throw new ArgumentNullException(nameof(element));
+            }
+
+            if (parent == null)
+            {
+                throw new ArgumentNullException(nameof(parent));
+            }
+#endif
             var current = element.Parent;
             while (current != null)
             {
@@ -148,8 +160,13 @@ namespace DocxTemplater
 
         public static OpenXmlElement FindCommonParent(this OpenXmlElement element, OpenXmlElement otherElement)
         {
+#if NET8_0_OR_GREATER
             ArgumentNullException.ThrowIfNull(element);
             ArgumentNullException.ThrowIfNull(otherElement);
+#elif NETSTANDARD2_1
+            if (element == null) throw new ArgumentNullException(nameof(element));
+            if (otherElement == null) throw new ArgumentNullException(nameof(otherElement));
+#endif
             var current = element.Parent;
             while (current != null)
             {

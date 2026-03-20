@@ -4,6 +4,12 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocxTemplater.ImageBase;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Bmp;
+using SixLabors.ImageSharp.Formats.Gif;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Tiff;
 using SixLabors.ImageSharp.Metadata;
 using SixLabors.ImageSharp.Metadata.Profiles.Exif;
 using A = DocumentFormat.OpenXml.Drawing;
@@ -54,12 +60,24 @@ namespace DocxTemplater.Images
                     {
                         using var image = Image.Load(imageBytes);
                         ImageRotation exifRotation = ImageRotation.CreateFromUnits(0);
+#if NET8_0_OR_GREATER
                         if (image.Metadata?.ExifProfile?.TryGetValue(ExifTag.Orientation, out var orientationValue) == true)
                         {
                             exifRotation = ImageRotation.CreateFromExifRotation((ExifRotation)orientationValue.Value);
                         }
+#elif NETSTANDARD2_1
+                        var orientationValue = image.Metadata?.ExifProfile?.GetValue(ExifTag.Orientation);
+                        if (orientationValue != null)
+                        {
+                            exifRotation = ImageRotation.CreateFromExifRotation((ExifRotation)orientationValue.Value);
+                        }
+#endif
                         string imagePartRelId = null;
+#if NET8_0_OR_GREATER
                         var imagePartType = DetectPartTypeInfo(image.Metadata);
+#elif NETSTANDARD2_1
+                        var imagePartType = DetectPartTypeInfo(Image.DetectFormat(imageBytes));
+#endif
                         if (openXmlPartRootElement.OpenXmlPart is HeaderPart headerPart)
                         {
                             imagePartRelId = CreateImagePart(headerPart, imageBytes, imagePartType);
@@ -141,6 +159,7 @@ namespace DocxTemplater.Images
         ///     the size of the text box is adjusted to the size of the image.
         /// </summary>
 
+#if NET8_0_OR_GREATER
         private static PartTypeInfo DetectPartTypeInfo(ImageMetadata imageMetadata)
         {
             return imageMetadata switch
@@ -153,6 +172,19 @@ namespace DocxTemplater.Images
                 _ => throw new OpenXmlTemplateException($"Could not detect image format for image in {imageMetadata}")
             };
         }
+#elif NETSTANDARD2_1
+        private static PartTypeInfo DetectPartTypeInfo(IImageFormat imageMetadata)
+        {
+            if (imageMetadata is TiffFormat) return ImagePartType.Tiff;
+            else if (imageMetadata is BmpFormat) return ImagePartType.Bmp;
+            else if (imageMetadata is GifFormat) return ImagePartType.Gif;
+            else if (imageMetadata is JpegFormat) return ImagePartType.Jpeg;
+            else if (imageMetadata is PngFormat) return ImagePartType.Png;
+            else throw new OpenXmlTemplateException($"Could not detect image format for image in {imageMetadata}");
+
+        }
+#endif
+
 
         private static string CreateImagePart<T>(T parent, byte[] imageBytes, PartTypeInfo partType)
             where T : OpenXmlPartContainer, ISupportedRelationship<ImagePart>

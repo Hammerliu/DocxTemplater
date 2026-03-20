@@ -101,8 +101,13 @@ namespace DocxTemplater.Markdown.Renderer
             }
             var styleId = numberingStyle.StyleId;
             // find abstract numberings with this style
+#if NET8_0_OR_GREATER
             m_abstractNum = m_mainDocumentPart.NumberingDefinitionsPart.Numbering.Elements<AbstractNum>()
                 .Where(r => r.StyleLink != null && r.StyleLink.Val == styleId).MaxBy(x => x.ChildElements.Count);
+#elif NETSTANDARD2_1
+            m_abstractNum = m_mainDocumentPart.NumberingDefinitionsPart.Numbering.Elements<AbstractNum>()
+                .Where(r => r.StyleLink != null && r.StyleLink.Val == styleId).OrderByDescending(x => x.ChildElements.Count).FirstOrDefault();
+#endif
             if (m_abstractNum == null)
             {
                 return false;

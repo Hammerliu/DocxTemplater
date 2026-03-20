@@ -29,7 +29,14 @@ namespace DocxTemplater
         private DocxTemplate(Stream docXStream, ProcessSettings settings, ModelLookup modelLookup)
         : base(CreateContext(settings, modelLookup))
         {
+#if NET8_0_OR_GREATER
             ArgumentNullException.ThrowIfNull(docXStream);
+#elif NETSTANDARD2_1
+            if (docXStream == null)
+            {
+                throw new ArgumentNullException(nameof(docXStream));
+            }
+#endif
             m_stream = new MemoryStream();
             docXStream.CopyTo(m_stream);
             m_stream.Position = 0;

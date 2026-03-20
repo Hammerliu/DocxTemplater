@@ -75,10 +75,14 @@ namespace DocxTemplater.Blocks
                         if (model is IEnumerable enumerable)
                         {
                             var enumerableObjects = enumerable.Cast<object>();
+#if NET8_0_OR_GREATER
                             if (!Enumerable.TryGetNonEnumeratedCount(enumerableObjects, out count))
                             {
                                 count = enumerableObjects.Count();
                             }
+#elif NETSTANDARD2_1
+                            count = enumerableObjects.Count();
+#endif
                         }
                         else
                         {

@@ -1173,7 +1173,11 @@ namespace DocxTemplater.Test
                 }
             };
             docTemplate.BindModel("ds", model);
+#if NET8_0_OR_GREATER
             docTemplate.BindModel("RowType", Enum.GetValues<RowType>().ToDictionary(x => x.ToString(), x => (int)x));
+#elif NETCOREAPP3_1
+            docTemplate.BindModel("RowType", Enum.GetValues(typeof(RowType)).Cast<RowType>().ToDictionary(x => x.ToString(), x => (int)x));
+#endif
             var result = docTemplate.Process();
             docTemplate.Validate();
             result.Position = 0;

@@ -21,9 +21,15 @@ namespace DocxTemplater.Test
             var document = WordprocessingDocument.Open(result, false);
             var runTexts = document.MainDocumentPart.Document.Body.Descendants<Run>()
                 .SelectMany(x => x.Descendants<Text>().Select(x => x.Text));
+#if NET8_0_OR_GREATER
             Assert.That(runTexts,
                 Is.EqualTo(["AAAAA", " !!!!!!!! ", "BB", "BBB", " !!!!!!!! ", "CC", "CCC", " !!!!!!!! ", "LAST", "DDDD"
                 ]));
+#elif NETCOREAPP3_1
+            Assert.That(runTexts,
+                Is.EqualTo(new[] {"AAAAA", " !!!!!!!! ", "BB", "BBB", " !!!!!!!! ", "CC", "CCC", " !!!!!!!! ", "LAST", "DDDD"
+                }));
+#endif
         }
 
         [Test]

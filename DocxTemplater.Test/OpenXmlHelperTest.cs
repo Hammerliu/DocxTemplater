@@ -165,7 +165,11 @@ namespace DocxTemplater.Test
             var paragraph = new Paragraph(xml);
             var parts = paragraph.ChildElements.First<Run>().SplitAfterElement(paragraph.Descendants<Text>().First());
             Assert.That(parts.Count, Is.EqualTo(2));
+#if NET8_0_OR_GREATER
             Assert.That(parts.Select(x => x.InnerText), Is.EqualTo(["Text1", "Text2"]));
+#elif NETCOREAPP3_1
+            Assert.That(parts.Select(x => x.InnerText), Is.EqualTo(new[] { "Text1", "Text2" }));
+#endif
 
             var runs = paragraph.Descendants<Run>().ToList();
             Assert.That(runs.Count, Is.EqualTo(2));
@@ -186,7 +190,11 @@ namespace DocxTemplater.Test
             var paragraph = new Paragraph(xml);
             var parts = paragraph.ChildElements.First<Run>().SplitAfterElement(paragraph.Descendants<Text>().First());
             Assert.That(parts.Count, Is.EqualTo(1));
+#if NET8_0_OR_GREATER
             Assert.That(parts.Select(x => x.InnerText), Is.EqualTo(["Text1"]));
+#elif NETCOREAPP3_1
+            Assert.That(parts.Select(x => x.InnerText), Is.EqualTo(new[] { "Text1" }));
+#endif
 
             var runs = paragraph.Descendants<Run>().ToList();
             Assert.That(runs.Count, Is.EqualTo(1));

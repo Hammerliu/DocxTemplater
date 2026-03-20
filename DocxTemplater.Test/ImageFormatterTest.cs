@@ -19,7 +19,12 @@ namespace DocxTemplater.Test
         {
             var imageBytes = File.ReadAllBytes($"Resources/{image}.jpg");
             var img = Image.Load(imageBytes);
+#if NET8_0_OR_GREATER
             Assert.That(img.Configuration.ImageFormatsManager.TryFindFormatByFileExtension(extension, out var format));
+#elif NETCOREAPP3_1
+            var format = Configuration.Default.ImageFormatsManager.FindFormatByFileExtension(extension);
+
+#endif
             var memStream = new MemoryStream();
             img.Save(memStream, format);
             imageBytes = memStream.ToArray();
